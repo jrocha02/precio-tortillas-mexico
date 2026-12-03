@@ -174,9 +174,19 @@ def main() -> int:
     now = datetime.now()
 
     if args.latest:
-        for ch in channels_to_run:
-            scrape_one(now.year, now.month, ch)
-        return 0
+        # Previous month too: finishes its last days and covers early-month
+        # runs where SNIIM hasn't published the current month yet.
+        prev_y, prev_m = (now.year, now.month - 1) if now.month > 1 else (now.year - 1, 12)
+        ok = 0
+        for y, m in ((prev_y, prev_m), (now.year, now.month)):
+            for ch in channels_to_run:
+                try:
+                    scrape_one(y, m, ch)
+                    ok += 1
+                except Exception as e:
+                    logger.warning("Skipped %s %d-%02d: %s", ch, y, m, e)
+                time.sleep(1)  # be polite to the gov server
+        return 0 if ok else 1
 
     if args.backfill:
         from_y, to_y = args.backfill

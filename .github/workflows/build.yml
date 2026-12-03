@@ -38,6 +38,14 @@ jobs:
         run: uv run python -m ingestion.scrape_sniim --latest
         continue-on-error: true # don't fail the whole build if SNIIM is down
 
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw
+          git diff --cached --quiet || git commit -m "data: refresh SNIIM $(date -u +%F)"
+          git push
+
       - name: Set up node
         uses: actions/setup-node@v4
         with:
