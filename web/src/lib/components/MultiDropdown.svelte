@@ -62,7 +62,7 @@
 		padding: 0 1rem;
 		border: 2px solid var(--ink);
 		border-radius: 999px;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		font: inherit;
 		font-weight: 600;
@@ -80,7 +80,7 @@
 		z-index: 5;
 		max-height: 280px;
 		overflow-y: auto;
-		background: #fff;
+		background: var(--surface);
 		border: 2px solid var(--masa-line);
 		border-radius: 16px;
 		padding: 0.5rem;
@@ -116,6 +116,6 @@
 		cursor: pointer;
 	}
 	.chip:hover {
-		background: #ffeab3;
+		background: #e9d6ac;
 	}
 </style>

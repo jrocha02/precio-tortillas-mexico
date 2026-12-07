@@ -307,7 +307,7 @@ ORDER BY anio, canal;`
 		letter-spacing: 0;
 	}
 	.table {
-		background: #fff;
+		background: var(--surface);
 		border-radius: var(--radius-sm);
 		padding: 0.75rem 0.9rem;
 	}
@@ -374,7 +374,7 @@ ORDER BY anio, canal;`
 		font-size: 0.875rem;
 		font-weight: 600;
 		cursor: pointer;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		border: 2px solid #e3d5b5;
 	}

@@ -312,7 +312,7 @@ LIMIT 5;</pre>
 		gap: 0.9rem;
 	}
 	.kpi {
-		background: #fff;
+		background: var(--surface);
 		border-radius: var(--radius);
 		padding: 1.25rem 1.5rem;
 		min-width: min(14rem, 100%);
@@ -386,7 +386,7 @@ LIMIT 5;</pre>
 	}
 	.strip a:hover {
 		text-decoration: none;
-		background: #ffeab3;
+		background: #e9d6ac;
 	}
 	.strip .tag {
 		color: var(--muted);
@@ -482,14 +482,14 @@ LIMIT 5;</pre>
 		padding: 0 1rem;
 		border: 2px solid var(--ink);
 		border-radius: 999px;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		max-width: 100%;
 		min-width: 0;
 		flex: 1 1 14rem;
 	}
 	.city-card {
-		background: #fff;
+		background: var(--surface);
 		border-radius: 28px;
 		padding: 1.5rem 1.75rem;
 		display: flex;

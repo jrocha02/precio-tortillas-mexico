@@ -63,7 +63,7 @@
 	}
 	.track {
 		height: 16px;
-		background: #fbf3e0;
+		background: var(--masa);
 		border-radius: 8px;
 		overflow: hidden;
 	}

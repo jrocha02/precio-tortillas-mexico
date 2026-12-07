@@ -3,19 +3,19 @@
    ============================================================ */
 
 :root {
-	--corn: #f6c445;
-	--masa: #fff4d6;
-	--masa-line: #f1e5c8;
+	--corn: #f2be45;
+	--masa: #f0e2c3;
+	--masa-line: #e6d6b4;
 	--ink: #2b1d0e;
 	--ink-2: #4a3a28;
 	--muted: #6b5844;
 	--blue: #1e4fa8;
 	--blue-dark: #163b7e;
 	--fire: #e8671e;
-	--bg: #ffffff;
+	--bg: #f7eedc;
 
 	/* aliases used by the data components */
-	--surface: #ffffff;
+	--surface: #fcf6ea;
 	--surface-2: var(--masa);
 	--border: var(--masa-line);
 	--text: var(--ink);

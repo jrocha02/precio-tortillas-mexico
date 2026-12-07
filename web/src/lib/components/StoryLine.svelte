@@ -39,7 +39,7 @@
 			<text x={left - 12} y={H - 4}>{points[0]?.anio}</text>
 			<text x={right} y={H - 4} text-anchor="end">{last?.anio}</text>
 		</g>
-		<polygon points={area} fill="#DCE6F7" />
+		<polygon points={area} fill="#D3DCEB" />
 		<polyline
 			points={line}
 			fill="none"

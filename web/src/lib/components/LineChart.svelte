@@ -109,9 +109,9 @@
 		const multi = s.length > 1;
 		const hasEndLabel = s.some((x) => x.endLabel);
 		const axis = css('--muted') || '#6b5844';
-		const grid = css('--masa-line') || '#f1e5c8';
-		const surface = '#ffffff';
-		const border = css('--masa-line') || '#f1e5c8';
+		const grid = css('--masa-line') || '#e6d6b4';
+		const surface = css('--surface') || '#fcf6ea';
+		const border = css('--masa-line') || '#e6d6b4';
 		const ink = css('--ink') || '#2b1d0e';
 		return {
 			color: getPalette(),
@@ -193,7 +193,7 @@
 		height: 350px;
 	}
 	.wrap {
-		background: #fff;
+		background: var(--surface);
 		border: 2px solid var(--masa-line);
 		border-radius: var(--radius);
 		padding: 1.25rem;
