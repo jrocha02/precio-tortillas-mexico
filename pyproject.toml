@@ -17,7 +17,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "dbt>=1.0.0.40.17",
     "duckdb>=1.5.3",
     "httpx>=0.28.1",
     "openpyxl>=3.1.5",
