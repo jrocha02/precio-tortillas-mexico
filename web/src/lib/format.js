@@ -70,8 +70,8 @@ export function canalColor(canal) {
  * colorscale table cells and the map markers. t in [0, 1].
  */
 const RAMP = [
-	[0.0, [255, 244, 214]], // #FFF4D6
-	[0.4, [246, 196, 69]], // #F6C445
+	[0.0, [240, 226, 195]], // #F0E2C3
+	[0.4, [242, 190, 69]], // #F2BE45
 	[0.72, [232, 103, 30]], // #E8671E
 	[1.0, [140, 46, 21]] // #8C2E15
 ];

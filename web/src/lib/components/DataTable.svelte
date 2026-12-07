@@ -116,7 +116,7 @@
 		margin-bottom: 0.75rem;
 		border: 2px solid var(--masa-line);
 		border-radius: 999px;
-		background: #fff;
+		background: var(--surface);
 		color: var(--ink);
 		font: inherit;
 	}
@@ -128,7 +128,7 @@
 		overflow-x: auto;
 		border: 2px solid var(--masa-line);
 		border-radius: 20px;
-		background: #fff;
+		background: var(--surface);
 	}
 	table {
 		font-size: 0.92rem;
@@ -175,7 +175,7 @@
 		border-bottom: none;
 	}
 	tbody tr:hover td {
-		background: #fffaeb;
+		background: #f3e8d2;
 	}
 	tbody td[style] {
 		background-clip: padding-box;
