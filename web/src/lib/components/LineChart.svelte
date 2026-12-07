@@ -2,6 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import * as echarts from 'echarts';
 	import { getPalette, canalColor, currency, pct1, monthYear } from '$lib/format.js';
+	import { i18n } from '$lib/i18n.svelte.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -27,20 +28,18 @@
 
 	let el;
 	let chart;
-	let isDark = $state(false);
-	let mql;
 
 	const fmt = (v) => (yFmt === 'pct1' ? pct1(v) : currency(v));
 
 	function colorFor(rawName, idx, pal) {
 		const s = String(rawName).toLowerCase();
-		if (s.includes('tortiller')) return canalColor('tortillerias', isDark);
-		if (s.includes('autoservicio')) return canalColor('autoservicios', isDark);
+		if (s.includes('tortiller')) return canalColor('tortillerias');
+		if (s.includes('autoservicio')) return canalColor('autoservicios');
 		return pal[idx % pal.length];
 	}
 
 	function buildSeries() {
-		const pal = getPalette(isDark);
+		const pal = getPalette();
 		let raw;
 		if (series) {
 			const groups = new Map();
@@ -85,7 +84,7 @@
 				? {
 						opacity: 1,
 						color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-							{ offset: 0, color: hexA(s.color, isDark ? 0.28 : 0.22) },
+							{ offset: 0, color: hexA(s.color, 0.18) },
 							{ offset: 1, color: hexA(s.color, 0) }
 						])
 					}
@@ -109,14 +108,14 @@
 		const s = buildSeries();
 		const multi = s.length > 1;
 		const hasEndLabel = s.some((x) => x.endLabel);
-		const axis = css('--text-muted') || (isDark ? '#b3a184' : '#8b7a5e');
-		const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(74,48,20,0.10)';
-		const surface = css('--surface') || (isDark ? '#262019' : '#fffdf7');
-		const border = css('--border') || (isDark ? '#3e3428' : '#e7dac0');
-		const ink = css('--text') || (isDark ? '#f1e7d4' : '#2a2015');
+		const axis = css('--muted') || '#6b5844';
+		const grid = css('--masa-line') || '#f1e5c8';
+		const surface = '#ffffff';
+		const border = css('--masa-line') || '#f1e5c8';
+		const ink = css('--ink') || '#2b1d0e';
 		return {
-			color: getPalette(isDark),
-			textStyle: { fontFamily: 'Inter Variable, sans-serif' },
+			color: getPalette(),
+			textStyle: { fontFamily: 'DM Sans Variable, sans-serif' },
 			animationDuration: 450,
 			grid: { left: 8, right: hasEndLabel ? 96 : 18, top: multi ? 42 : 14, bottom: 6, containLabel: true },
 			legend: multi
@@ -153,49 +152,51 @@
 	}
 
 	onMount(() => {
-		mql = window.matchMedia('(prefers-color-scheme: dark)');
-		isDark = mql.matches;
-		const onTheme = (e) => {
-			isDark = e.matches;
-		};
-		mql.addEventListener('change', onTheme);
-
 		chart = echarts.init(el, null, { renderer: 'canvas' });
 		chart.setOption(option());
 
 		const ro = new ResizeObserver(() => chart && chart.resize());
 		ro.observe(el);
 
-		return () => {
-			mql.removeEventListener('change', onTheme);
-			ro.disconnect();
-		};
+		return () => ro.disconnect();
 	});
 
 	$effect(() => {
 		data;
-		isDark;
+		names;
+		yAxisTitle;
+		i18n.lang; // month labels
 		if (chart) chart.setOption(option(), { notMerge: true });
 	});
 
 	onDestroy(() => chart && chart.dispose());
 </script>
 
-{#if title}
-	<h3 class="chart-title">{title}</h3>
-{/if}
-<div class="chart" bind:this={el}></div>
+<div class="wrap">
+	{#if title}
+		<h3 class="chart-title">{title}</h3>
+	{/if}
+	<div class="chart" bind:this={el}></div>
+</div>
 
 <style>
 	.chart-title {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 1.05rem;
+		font-family: var(--font-body);
+		font-size: 0.95rem;
 		font-weight: 600;
-		margin: 0.5rem 0 0.4rem;
-		color: var(--text);
+		letter-spacing: 0;
+		color: var(--muted);
+		margin: 0 0 0.5rem;
 	}
 	.chart {
 		width: 100%;
 		height: 350px;
+	}
+	.wrap {
+		background: #fff;
+		border: 2px solid var(--masa-line);
+		border-radius: var(--radius);
+		padding: 1.25rem;
+		margin: 1rem 0;
 	}
 </style>

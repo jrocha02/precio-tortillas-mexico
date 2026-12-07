@@ -1,11 +1,15 @@
-// Formatting helpers that mirror the Evidence formats used on the old site.
+import { i18n } from '$lib/i18n.svelte.js';
 
-const MESES = [
-	'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-	'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
-];
+const MONTHS = {
+	es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+	en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+};
+const MONTHS_LONG = {
+	es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+	en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+};
 
-/** "$#,##0.00" -> "$26.16" */
+/** 26.16 -> "$26.16" */
 export function currency(v) {
 	if (v == null || Number.isNaN(v)) return '—';
 	return '$' + Number(v).toLocaleString('en-US', {
@@ -14,63 +18,62 @@ export function currency(v) {
 	});
 }
 
-/** Evidence pct1 -> "3.1%" (input is a ratio, e.g. 0.031) */
+/** ratio -> percent string: 0.031 -> "3.1%" */
 export function pct1(v) {
 	if (v == null || Number.isNaN(v)) return '—';
 	return (Number(v) * 100).toFixed(1) + '%';
 }
 
-/** "mmm yyyy" -> "abr 2011". Accepts an ISO date string or Date. */
+/** ratio -> whole percent: 0.316 -> "32%" */
+export function pct0(v) {
+	if (v == null || Number.isNaN(v)) return '—';
+	return Math.round(Number(v) * 100) + '%';
+}
+
+/** 2.89 -> "2.9" */
+export function times(v) {
+	return Number(v).toFixed(1);
+}
+
+/** "abr 2011" / "Apr 2011". Accepts an ISO date string or Date. */
 export function monthYear(v) {
 	const d = v instanceof Date ? v : new Date(v);
 	if (Number.isNaN(d.getTime())) return String(v);
-	return `${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+	return `${MONTHS[i18n.lang][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-/** Long human date+time for the "last updated" card: "19 jul 2026, 08:14". */
-export function dateTime(v) {
+/** "2 de diciembre de 2026" / "December 2, 2026" from "2026-12-02". */
+export function longDate(v) {
 	const d = v instanceof Date ? v : new Date(v);
 	if (Number.isNaN(d.getTime())) return String(v);
-	const hh = String(d.getHours()).padStart(2, '0');
-	const mm = String(d.getMinutes()).padStart(2, '0');
-	return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}, ${hh}:${mm}`;
+	const day = d.getUTCDate();
+	const month = MONTHS_LONG[i18n.lang][d.getUTCMonth()];
+	const year = d.getUTCFullYear();
+	return i18n.lang === 'es' ? `${day} de ${month} de ${year}` : `${month} ${day}, ${year}`;
 }
 
-/**
- * Warm "maíz & masa" categorical series colors, validated with the dataviz
- * palette checker (fixed order — assign by entity, never cycle).
- * Order: terracotta, teal, amber, plum, agave, chili.
- */
-export const PALETTE_LIGHT = [
-	'#c15a2b', '#0088a0', '#b07400', '#a23a63', '#6e8b3d', '#b23120'
-];
-export const PALETTE_DARK = [
-	'#d97048', '#1f97ac', '#be8a10', '#c56c93', '#5e9e4a', '#d8483a'
-];
+/** Categorical series colors (fixed order — assign by entity, never cycle). */
+export const PALETTE = ['#1E4FA8', '#E8671E', '#4D7A2A', '#7A3E9D', '#8A5A2B', '#0F7C8A'];
 
-export function getPalette(isDark) {
-	return isDark ? PALETTE_DARK : PALETTE_LIGHT;
+export function getPalette() {
+	return PALETTE;
 }
 
 /** Fixed color per sales channel, consistent across every chart. */
-const CANAL_LIGHT = { tortillerias: '#c15a2b', autoservicios: '#b07400' };
-const CANAL_DARK = { tortillerias: '#d97048', autoservicios: '#be8a10' };
-export function canalColor(canal, isDark) {
-	return (isDark ? CANAL_DARK : CANAL_LIGHT)[canal] || (isDark ? '#d97048' : '#c15a2b');
+const CANAL = { tortillerias: '#1E4FA8', autoservicios: '#8A7A62' };
+export function canalColor(canal) {
+	return CANAL[canal] || CANAL.tortillerias;
 }
 
-/** Back-compat alias (light palette) for any importer that wants a default. */
-export const PALETTE = PALETTE_LIGHT;
-
 /**
- * Warm sequential ramp (pale corn -> corn -> terracotta -> deep chili),
- * used by the colorscale table cells and the map markers. t in [0, 1].
+ * Sequential ramp (pale masa -> corn -> comal orange -> deep red), used by the
+ * colorscale table cells and the map markers. t in [0, 1].
  */
 const RAMP = [
-	[0.0, [246, 231, 184]], // #F6E7B8 pale corn
-	[0.4, [224, 162, 26]],  // #E0A21A corn
-	[0.72, [193, 90, 43]],  // #C15A2B terracotta
-	[1.0, [140, 46, 21]]    // #8C2E15 deep chili
+	[0.0, [255, 244, 214]], // #FFF4D6
+	[0.4, [246, 196, 69]], // #F6C445
+	[0.72, [232, 103, 30]], // #E8671E
+	[1.0, [140, 46, 21]] // #8C2E15
 ];
 export function colorScale(t) {
 	const c = Math.max(0, Math.min(1, t));
@@ -86,7 +89,7 @@ export function colorScale(t) {
 	return 'rgb(140, 46, 21)';
 }
 
-/** Cream text on the darker (hotter) cells, roasted-brown ink on the lighter ones. */
+/** Light text on the darker cells, brown ink on the lighter ones. */
 export function contrastText(t) {
-	return t > 0.5 ? '#fff7e8' : '#2a2015';
+	return t > 0.6 ? '#FFF8E8' : '#2B1D0E';
 }

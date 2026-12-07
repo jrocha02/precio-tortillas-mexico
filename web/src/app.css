@@ -1,59 +1,35 @@
 /* ============================================================
-   Precio de las tortillas en México — warm "maíz & masa" system
+   Precio de la tortilla — corn yellow, comal brown, talavera blue
    ============================================================ */
 
 :root {
-	/* surfaces & ink — masa & maíz (light) */
-	--bg: #fbf5e9;
-	--surface: #fffdf7;
-	--surface-2: #f2e8d5;
-	--border: #e7dac0;
-	--text: #2a2015;
-	--text-muted: #8b7a5e;
+	--corn: #f6c445;
+	--masa: #fff4d6;
+	--masa-line: #f1e5c8;
+	--ink: #2b1d0e;
+	--ink-2: #4a3a28;
+	--muted: #6b5844;
+	--blue: #1e4fa8;
+	--blue-dark: #163b7e;
+	--fire: #e8671e;
+	--bg: #ffffff;
 
-	/* accents */
-	--corn: #e0a21a;
-	--corn-deep: #b07400;
-	--terracotta: #c15a2b;
-	--chili: #b23120;
-	--agave: #6e8b3d;
+	/* aliases used by the data components */
+	--surface: #ffffff;
+	--surface-2: var(--masa);
+	--border: var(--masa-line);
+	--text: var(--ink);
+	--text-muted: var(--muted);
 
-	/* semantic aliases (used by components) */
-	--primary: var(--terracotta);
-	--accent: var(--corn);
-	--positive: var(--agave);
-	--negative: var(--chili);
+	--font-display: 'Bricolage Grotesque Variable', 'DM Sans Variable', system-ui, sans-serif;
+	--font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	--radius: 14px;
-	--radius-sm: 9px;
-	--maxw: 1000px;
-	--shadow: 0 6px 24px rgba(74, 48, 20, 0.1);
-	--shadow-lg: 0 14px 40px rgba(74, 48, 20, 0.14);
+	--radius: 24px;
+	--radius-sm: 14px;
+	--maxw: 1180px;
 
 	color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		/* comal roasted (dark) */
-		--bg: #1c1710;
-		--surface: #262019;
-		--surface-2: #322a20;
-		--border: #3e3428;
-		--text: #f1e7d4;
-		--text-muted: #b3a184;
-
-		--corn: #f0c14e;
-		--corn-deep: #be8a10;
-		--terracotta: #e1815a;
-		--chili: #e0664b;
-		--agave: #a3be6a;
-
-		--shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
-		--shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.5);
-
-		color-scheme: dark;
-	}
 }
 
 * {
@@ -65,96 +41,75 @@ body {
 	margin: 0;
 	padding: 0;
 	background: var(--bg);
-	color: var(--text);
-	font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	line-height: 1.65;
+	color: var(--ink);
+	font-family: var(--font-body);
+	line-height: 1.6;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
 }
 
-/* ---- headings: Fraunces display serif ---- */
 h1,
 h2,
 h3,
 .display {
-	font-family: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-	font-optical-sizing: auto;
-	font-weight: 600;
-	line-height: 1.15;
-	letter-spacing: -0.01em;
-	color: var(--text);
+	font-family: var(--font-display);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	color: var(--ink);
+	margin: 0;
 }
 h1 {
-	font-size: clamp(2rem, 5vw, 2.9rem);
-	margin: 0 0 0.5rem;
+	font-size: clamp(2.4rem, 6vw, 4rem);
 }
 h2 {
-	font-size: clamp(1.4rem, 3vw, 1.75rem);
-	margin: 2.75rem 0 0.6rem;
+	font-size: clamp(1.8rem, 4vw, 2.5rem);
 }
 h3 {
-	font-size: 1.1rem;
-}
-
-/* Section heading with a small terracotta "corn-kernel" eyebrow rule */
-.section-title {
-	position: relative;
-	padding-top: 1.1rem;
-}
-.section-title::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 46px;
-	height: 5px;
-	border-radius: 3px;
-	background: var(--terracotta);
-	box-shadow:
-		14px 0 0 -1px var(--corn),
-		28px 0 0 -2px var(--agave);
+	font-size: 1.25rem;
+	letter-spacing: -0.01em;
 }
 
 p {
-	color: var(--text);
+	margin: 0;
 }
 
 a {
-	color: var(--terracotta);
+	color: var(--blue);
 	text-decoration: none;
 }
 a:hover {
+	color: var(--blue-dark);
 	text-decoration: underline;
 }
 
-blockquote {
-	margin: 1.75rem 0;
-	padding: 1rem 1.25rem;
-	border-left: 5px solid var(--corn);
-	background: var(--surface);
-	border-radius: 0 var(--radius) var(--radius) 0;
-	color: var(--text);
-	box-shadow: var(--shadow);
+:focus-visible {
+	outline: 3px solid var(--blue);
+	outline-offset: 2px;
 }
 
 code {
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	background: var(--surface-2);
+	font-family: var(--font-mono);
+	background: var(--masa);
 	padding: 0.12em 0.4em;
 	border-radius: 6px;
 	font-size: 0.88em;
 }
 
 pre {
-	background: var(--surface-2);
-	padding: 1rem 1.15rem;
-	border-radius: var(--radius);
+	font-family: var(--font-mono);
+	background: var(--ink);
+	color: var(--masa);
+	padding: 1.25rem 1.4rem;
+	border-radius: 20px;
 	overflow-x: auto;
-	border: 1px solid var(--border);
+	line-height: 1.7;
+	font-size: 0.88rem;
 }
 pre code {
 	background: none;
 	padding: 0;
+	color: inherit;
 }
 
 table {
@@ -171,18 +126,94 @@ li {
 
 .card {
 	background: var(--surface);
-	border: 1px solid var(--border);
+	border: 2px solid var(--masa-line);
 	border-radius: var(--radius);
-	padding: 1.1rem 1.3rem;
-	box-shadow: var(--shadow);
+	padding: 1.25rem 1.4rem;
 }
 
 .page {
 	max-width: var(--maxw);
 	margin: 0 auto;
-	padding: 1.5rem 1.25rem 4.5rem;
+	padding: 2.5rem 1.5rem 4.5rem;
+}
+
+/* Inner pages: a readable column with breathing room between sections */
+.prose > * + * {
+	margin-top: 1rem;
+}
+.prose h2 {
+	margin-top: 3rem;
+}
+.prose p,
+.prose li {
+	font-size: 1.05rem;
+	color: var(--ink-2);
+	max-width: 46rem;
+}
+
+.lead {
+	font-size: 1.15rem;
+	color: var(--ink-2);
+	max-width: 44rem;
+	margin-top: 0.75rem;
+}
+
+.tag {
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--blue);
+}
+
+.note {
+	font-size: 0.85rem;
+	color: var(--muted);
 }
 
 .tnum {
 	font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 1.5rem;
+	border: 0;
+	border-radius: 999px;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	text-decoration: none;
+}
+.btn:hover {
+	text-decoration: none;
+}
+.btn-corn {
+	background: var(--corn);
+	color: var(--ink);
+}
+.btn-corn:hover {
+	background: #ffd25e;
+	color: var(--ink);
+}
+.btn-ink {
+	background: var(--ink);
+	color: var(--corn);
+}
+.btn-ink:hover {
+	color: #ffd25e;
 }

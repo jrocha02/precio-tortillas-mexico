@@ -1,43 +1,33 @@
 <script>
-	import meta from '$lib/data/meta.json';
-	import { dateTime, monthYear } from '$lib/format.js';
+	import story from '$lib/data/story.json';
+	import { longDate } from '$lib/format.js';
+	import { t } from '$lib/i18n.svelte.js';
 </script>
 
-<div class="updated">
+<p class="updated">
 	<span class="dot" aria-hidden="true"></span>
-	<span>
-		<strong>Última actualización:</strong> {dateTime(meta.built_at)}
-		<span class="sep">·</span>
-		<strong>Datos hasta:</strong> {monthYear(meta.latest_mes)}
-	</span>
-</div>
+	{t({ es: 'Datos hasta el', en: 'Data through' })}
+	{longDate(story.latest_date)}
+</p>
 
 <style>
 	.updated {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
-		gap: 0.6rem;
-		font-size: 0.85rem;
-		color: var(--text-muted);
-		background: var(--surface);
-		border: 1px solid var(--border);
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--ink);
+		background: var(--masa);
 		border-radius: 999px;
 		padding: 0.4rem 0.9rem;
-		width: fit-content;
-	}
-	.updated strong {
-		color: var(--text);
-		font-weight: 600;
+		margin-bottom: 1.5rem;
 	}
 	.dot {
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
-		background: var(--positive);
+		background: #4d7a2a;
 		flex: none;
-	}
-	.sep {
-		margin: 0 0.3rem;
-		opacity: 0.5;
 	}
 </style>
