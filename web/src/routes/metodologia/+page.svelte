@@ -1,66 +1,89 @@
-<svelte:head><title>Metodología · Precio de las tortillas en México</title></svelte:head>
+<script>
+	import { base } from '$app/paths';
+	import { t } from '$lib/i18n.svelte.js';
 
-<h1>Metodología</h1>
-<p>Cómo se construye este sitio, de dónde vienen los datos, y qué saber antes de citar los números.</p>
+	const RELEASE = 'https://github.com/jrocha02/precio-tortillas-mexico/releases/latest';
+</script>
 
-<h2 class="section-title">Fuente de los datos</h2>
-<p>
-	Todos los precios provienen del
-	<a href="https://www.economia-sniim.gob.mx/TortillaMesPorDia.asp">SNIIM</a>
-	(Sistema Nacional de Información e Integración de Mercados), una iniciativa de la Secretaría de
-	Economía que publica precios de productos básicos desde 2007.
-</p>
-<p>
-	SNIIM publica precios de tortilla <strong>tres veces por semana</strong> (lunes, miércoles y
-	viernes), por ciudad y por canal de venta. Este sitio raspa esos datos automáticamente, los
-	limpia, los modela y los republica en formato abierto.
-</p>
+<svelte:head>
+	<title>{t({ es: 'Metodología', en: 'Methodology' })} · {t({ es: 'Precio de la Tortilla', en: 'Tortilla Price Tracker' })}</title>
+</svelte:head>
 
-<h2 class="section-title">Arquitectura</h2>
-<p>
-	El pipeline corre automáticamente vía GitHub Actions tres veces por semana (martes, jueves y
-	sábado), un día después de cada publicación de SNIIM. Cada corrida reconstruye y republica este
-	sitio en GitHub Pages.
-</p>
+<div class="prose">
+	<h1>{t({ es: 'Metodología', en: 'Methodology' })}</h1>
+	<p class="lead">
+		{t({
+			es: 'De dónde vienen los datos, cómo se procesan y qué saber antes de citar los números.',
+			en: 'Where the data comes from, how it is processed, and what to know before citing the numbers.'
+		})}
+	</p>
 
-<h2 class="section-title">Stack técnico</h2>
-<ul>
-	<li><strong>Python 3.13</strong> con <code>uv</code>, <code>httpx</code> + <code>pandas</code> para el scraper</li>
-	<li><strong>dbt-duckdb</strong> para modelado de datos con esquema en estrella</li>
-	<li><strong>DuckDB</strong> como motor de almacenamiento local</li>
-	<li><strong>GitHub Actions</strong> para orquestación y CI/CD</li>
-	<li><strong>GitHub Pages</strong> para hospedar este sitio y la documentación de dbt</li>
-	<li><strong>SvelteKit</strong> (build estático) con <strong>ECharts</strong> y <strong>Leaflet + OpenStreetMap</strong> para el sitio que estás viendo</li>
-</ul>
+	<h2>{t({ es: 'Fuente de los datos', en: 'Data source' })}</h2>
+	<p>
+		{t({ es: 'Todos los precios vienen del', en: 'All prices come from' })}
+		<a href="https://www.economia-sniim.gob.mx/TortillaMesPorDia.asp">SNIIM</a>
+		{t({
+			es: '(Sistema Nacional de Información e Integración de Mercados) de la Secretaría de Economía, que publica precios de la tortilla por ciudad y por canal de venta desde 2007.',
+			en: "(National Market Information and Integration System) of Mexico's Ministry of Economy, which publishes tortilla prices by city and sales channel since 2007."
+		})}
+	</p>
+	<p>
+		{t({
+			es: 'El SNIIM publica precios tres veces por semana (lunes, miércoles y viernes). Este sitio los descarga automáticamente, los limpia, los modela y los vuelve a publicar en formato abierto.',
+			en: 'SNIIM publishes prices three times a week (Monday, Wednesday and Friday). This site downloads them automatically, cleans and models them, and republishes them in an open format.'
+		})}
+	</p>
 
-<h2 class="section-title">Modelo de datos</h2>
-<p>Los datos siguen un esquema en estrella clásico, organizados en capas:</p>
-<ul>
-	<li><strong>Staging</strong> (<code>stg_sniim__tortilla_prices</code>): datos crudos limpiados.</li>
-	<li><strong>Dimensiones</strong> (<code>dim_city</code>): catálogo canónico de 56 ciudades con código INEGI y región.</li>
-	<li><strong>Hechos</strong> (<code>fct_tortilla_prices_daily</code>): un registro por (ciudad, canal, fecha).</li>
-	<li><strong>Marts</strong> (<code>mart_price_inflation</code>, <code>mart_price_dispersion</code>, <code>mart_channel_gap</code>): tablas pre-agregadas.</li>
-</ul>
+	<h2>{t({ es: 'Cómo se actualiza', en: 'How it updates' })}</h2>
+	<p>
+		{t({
+			es: 'Un flujo de GitHub Actions corre martes, jueves y sábado, un día después de cada publicación del SNIIM, y reconstruye este sitio en GitHub Pages.',
+			en: 'A GitHub Actions workflow runs on Tuesday, Thursday and Saturday, a day after each SNIIM release, and rebuilds this site on GitHub Pages.'
+		})}
+	</p>
 
-<h2 class="section-title">Datos disponibles para descarga</h2>
-<p>
-	Cada ejecución exitosa del pipeline publica los marts como archivos Parquet a un
-	<a href="https://github.com/jrocha02/precio-tortillas-mexico/releases/latest">release público de GitHub</a>.
-	Puedes consultarlos directamente desde DuckDB, Python, R, o cualquier herramienta que lea Parquet
-	por URL.
-</p>
+	<h2>{t({ es: 'Herramientas', en: 'Tools' })}</h2>
+	<ul>
+		<li><strong>Python 3.13</strong> {t({ es: 'con', en: 'with' })} <code>uv</code>, <code>httpx</code> + <code>pandas</code> {t({ es: 'para el scraper', en: 'for the scraper' })}</li>
+		<li><strong>dbt-duckdb</strong> {t({ es: 'para el modelo de datos (esquema en estrella)', en: 'for the data model (star schema)' })}</li>
+		<li><strong>DuckDB</strong> {t({ es: 'como motor de consultas, también en tu navegador en la', en: 'as the query engine, also in your browser in the' })} <a href="{base}/sql/">{t({ es: 'consola SQL', en: 'SQL console' })}</a></li>
+		<li><strong>GitHub Actions</strong> {t({ es: 'y', en: 'and' })} <strong>GitHub Pages</strong> {t({ es: 'para correr el proceso y hospedar el sitio', en: 'to run the pipeline and host the site' })}</li>
+		<li><strong>SvelteKit</strong> {t({ es: '(sitio estático) con', en: '(static site) with' })} <strong>ECharts</strong> {t({ es: 'y', en: 'and' })} <strong>Leaflet + OpenStreetMap</strong></li>
+	</ul>
+
+	<h2>{t({ es: 'Modelo de datos', en: 'Data model' })}</h2>
+	<ul>
+		<li><strong>Staging</strong> (<code>stg_sniim__tortilla_prices</code>): {t({ es: 'datos crudos limpios.', en: 'cleaned raw data.' })}</li>
+		<li><strong>{t({ es: 'Dimensiones', en: 'Dimensions' })}</strong> (<code>dim_city</code>): {t({ es: 'catálogo de 56 ciudades con código INEGI y región.', en: 'catalog of 56 cities with INEGI code and region.' })}</li>
+		<li><strong>{t({ es: 'Hechos', en: 'Facts' })}</strong> (<code>fct_tortilla_prices_daily</code>): {t({ es: 'un registro por ciudad, canal y fecha.', en: 'one row per city, channel and date.' })}</li>
+		<li><strong>Marts</strong> (<code>mart_price_inflation</code>, <code>mart_price_dispersion</code>, <code>mart_channel_gap</code>): {t({ es: 'tablas pre-agregadas.', en: 'pre-aggregated tables.' })}</li>
+	</ul>
+
+	<h2>{t({ es: 'Descarga los datos', en: 'Download the data' })}</h2>
+	<p>
+		{t({ es: 'Cada corrida publica los marts como archivos Parquet en un', en: 'Every run publishes the marts as Parquet files to a' })}
+		<a href={RELEASE}>{t({ es: 'release público de GitHub', en: 'public GitHub release' })}</a>.
+		{t({
+			es: 'Puedes leerlos desde DuckDB, Python, R o cualquier herramienta que lea Parquet por URL.',
+			en: 'You can read them from DuckDB, Python, R or any tool that reads Parquet from a URL.'
+		})}
+	</p>
+</div>
 
 <div class="table-wrap">
 	<table>
 		<thead>
-			<tr><th>Archivo</th><th>Grano</th><th>Filas aprox.</th></tr>
+			<tr>
+				<th>{t({ es: 'Archivo', en: 'File' })}</th>
+				<th>{t({ es: 'Una fila por', en: 'One row per' })}</th>
+			</tr>
 		</thead>
 		<tbody>
-			<tr><td>fct_tortilla_prices_daily.parquet</td><td>Ciudad × canal × día</td><td>257,000</td></tr>
-			<tr><td>dim_city.parquet</td><td>Ciudad</td><td>56</td></tr>
-			<tr><td>mart_price_inflation.parquet</td><td>Ciudad × canal × mes</td><td>20,000</td></tr>
-			<tr><td>mart_price_dispersion.parquet</td><td>Canal × mes</td><td>432</td></tr>
-			<tr><td>mart_channel_gap.parquet</td><td>Ciudad × mes</td><td>8,100</td></tr>
+			<tr><td><code>fct_tortilla_prices_daily.parquet</code></td><td>{t({ es: 'Ciudad × canal × día', en: 'City × channel × day' })}</td></tr>
+			<tr><td><code>dim_city.parquet</code></td><td>{t({ es: 'Ciudad', en: 'City' })}</td></tr>
+			<tr><td><code>mart_price_inflation.parquet</code></td><td>{t({ es: 'Ciudad × canal × mes', en: 'City × channel × month' })}</td></tr>
+			<tr><td><code>mart_price_dispersion.parquet</code></td><td>{t({ es: 'Canal × mes', en: 'Channel × month' })}</td></tr>
+			<tr><td><code>mart_channel_gap.parquet</code></td><td>{t({ es: 'Ciudad × mes', en: 'City × month' })}</td></tr>
 		</tbody>
 	</table>
 </div>
@@ -72,39 +95,62 @@ df = duckdb.sql("""
     WHERE ciudad_canonical = 'Culiacán'
 """).df()</code></pre>
 
-<h2 class="section-title">Advertencias sobre los datos</h2>
-<ul>
-	<li><strong>El canal de tortillerías comienza en 2010.</strong> SNIIM solo publicaba autoservicios antes.</li>
-	<li><strong>Cobertura variable año con año.</strong> Autoservicios cubre ~50–56 ciudades; tortillerías ~41–43.</li>
-	<li><strong>Los canales no son directamente comparables.</strong> Autoservicios reporta tortilla industrial; tortillerías, tortilla fresca de nixtamal.</li>
-	<li><strong>El año 2026 es parcial.</strong> Los datos del año actual están al día pero incompletos.</li>
-	<li><strong>SNIIM revisa ocasionalmente meses pasados.</strong> Este sitio refleja la versión más reciente.</li>
-	<li><strong>Algunas ciudades aparecen como ZM</strong> (Zona Metropolitana) y pueden sobreestimar el centro del país.</li>
-</ul>
+<div class="prose">
+	<h2>{t({ es: 'Antes de citar los números', en: 'Before you cite the numbers' })}</h2>
+	<ul>
+		<li>
+			<strong>{t({ es: 'Los canales no son directamente comparables.', en: 'The channels are not directly comparable.' })}</strong>
+			{t({
+				es: 'En supermercados se registra sobre todo tortilla empacada; en tortillerías, tortilla recién hecha.',
+				en: 'Supermarkets mostly record packaged tortillas; tortillerías, freshly made ones.'
+			})}
+		</li>
+		<li>
+			<strong>{t({ es: 'La cobertura cambia año con año.', en: 'Coverage changes from year to year.' })}</strong>
+			{t({ es: 'Cada año hay precios de entre 50 y 56 ciudades.', en: 'Each year has prices for between 50 and 56 cities.' })}
+		</li>
+		<li>
+			<strong>{t({ es: 'El año en curso es parcial.', en: 'The current year is partial.' })}</strong>
+			{t({ es: 'Sus promedios usan los datos publicados hasta hoy.', en: 'Its averages use the data published so far.' })}
+		</li>
+		<li>
+			<strong>{t({ es: 'Los promedios nacionales son simples.', en: 'National averages are simple averages.' })}</strong>
+			{t({
+				es: 'Cada ciudad pesa lo mismo, sin importar su población.',
+				en: 'Every city counts the same, regardless of population.'
+			})}
+		</li>
+		<li>
+			<strong>{t({ es: 'El SNIIM a veces corrige meses pasados.', en: 'SNIIM sometimes revises past months.' })}</strong>
+			{t({ es: 'Este sitio refleja la versión más reciente.', en: 'This site reflects the latest version.' })}
+		</li>
+		<li>
+			<strong>{t({ es: 'Algunas ciudades son zonas metropolitanas (ZM).', en: 'Some cities are metropolitan areas (ZM).' })}</strong>
+		</li>
+	</ul>
 
-<h2 class="section-title">Código y reproducibilidad</h2>
-<p>
-	Todo el código es público:
-	<a href="https://github.com/jrocha02/precio-tortillas-mexico">github.com/jrocha02/precio-tortillas-mexico</a>.
-	El sitio se reconstruye automáticamente; revisa los
-	<a href="https://github.com/jrocha02/precio-tortillas-mexico/actions">GitHub Actions</a> para timestamps.
-</p>
+	<h2>{t({ es: 'Código', en: 'Code' })}</h2>
+	<p>
+		{t({ es: 'Todo el código es público:', en: 'All the code is public:' })}
+		<a href="https://github.com/jrocha02/precio-tortillas-mexico">github.com/jrocha02/precio-tortillas-mexico</a>.
+	</p>
+</div>
 
 <style>
 	.table-wrap {
 		overflow-x: auto;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		margin: 1rem 0;
+		border: 2px solid var(--masa-line);
+		border-radius: 20px;
+		margin: 1.25rem 0;
 	}
 	th,
 	td {
-		padding: 0.5rem 0.75rem;
+		padding: 0.65rem 1rem;
 		text-align: left;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--masa-line);
 	}
 	th {
-		background: var(--surface-2);
+		background: var(--masa);
 	}
 	tbody tr:last-child td {
 		border-bottom: none;

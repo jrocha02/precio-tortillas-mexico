@@ -4,6 +4,7 @@
 	 * @property {string[]} selected - bindable
 	 * @property {string} title
 	 */
+	import { t } from '$lib/i18n.svelte.js';
 	let { options = [], selected = $bindable([]), title = '' } = $props();
 	let open = $state(false);
 
@@ -15,8 +16,10 @@
 
 <div class="md">
 	{#if title}<span class="md-title">{title}</span>{/if}
-	<button type="button" class="md-toggle" onclick={() => (open = !open)}>
-		{selected.length ? `${selected.length} seleccionadas` : 'Seleccionar…'}
+	<button type="button" class="md-toggle" aria-expanded={open} onclick={() => (open = !open)}>
+		{selected.length
+			? t({ es: `${selected.length} seleccionadas`, en: `${selected.length} selected` })
+			: t({ es: 'Seleccionar…', en: 'Select…' })}
 		<span class="caret">{open ? '▲' : '▼'}</span>
 	</button>
 	{#if open}
@@ -32,7 +35,12 @@
 	{#if selected.length}
 		<div class="chips">
 			{#each selected as s}
-				<button type="button" class="chip" onclick={() => toggle(s)}>{s} ✕</button>
+				<button
+					type="button"
+					class="chip"
+					aria-label={t({ es: `Quitar ${s}`, en: `Remove ${s}` })}
+					onclick={() => toggle(s)}>{s} ✕</button
+				>
 			{/each}
 		</div>
 	{/if}
@@ -43,70 +51,71 @@
 		display: inline-flex;
 		flex-direction: column;
 		gap: 0.3rem;
-		font-size: 0.85rem;
+		font-size: 0.875rem;
 		position: relative;
 	}
 	.md-title {
-		color: var(--text-muted);
-		font-weight: 600;
+		font-weight: 700;
 	}
 	.md-toggle {
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		color: var(--text);
-		font-size: 0.9rem;
-		min-width: 200px;
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid var(--ink);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font: inherit;
+		font-weight: 600;
+		min-width: 220px;
 		text-align: left;
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
+		gap: 0.5rem;
 		cursor: pointer;
-		box-shadow: var(--shadow);
-	}
-	.md-toggle:focus {
-		outline: 2px solid var(--corn);
-		outline-offset: 1px;
 	}
 	.md-panel {
 		position: absolute;
-		top: 3.6rem;
+		top: 4.4rem;
 		z-index: 5;
-		max-height: 260px;
+		max-height: 280px;
 		overflow-y: auto;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 0.4rem;
-		min-width: 220px;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+		background: #fff;
+		border: 2px solid var(--masa-line);
+		border-radius: 16px;
+		padding: 0.5rem;
+		min-width: 240px;
+		box-shadow: 0 12px 32px rgba(43, 29, 14, 0.14);
 	}
 	.md-opt {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.25rem 0.4rem;
-		border-radius: 6px;
+		padding: 0.35rem 0.5rem;
+		border-radius: 8px;
 		cursor: pointer;
 	}
 	.md-opt:hover {
-		background: var(--surface-2);
+		background: var(--masa);
 	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.4rem;
+		margin-top: 0.25rem;
 	}
 	.chip {
-		border: 1px solid color-mix(in srgb, var(--terracotta) 40%, var(--border));
-		background: color-mix(in srgb, var(--terracotta) 14%, transparent);
-		color: var(--text);
+		border: 0;
+		background: var(--masa);
+		color: var(--ink);
 		border-radius: 999px;
-		padding: 0.18rem 0.65rem;
-		font-size: 0.8rem;
+		padding: 0.35rem 0.8rem;
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
 		cursor: pointer;
 	}
 	.chip:hover {
-		background: color-mix(in srgb, var(--terracotta) 24%, transparent);
+		background: #ffeab3;
 	}
 </style>

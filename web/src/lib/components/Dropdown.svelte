@@ -20,26 +20,25 @@
 	.dd {
 		display: inline-flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.85rem;
+		gap: 0.3rem;
+		font-size: 0.875rem;
 	}
 	.dd-title {
-		color: var(--text-muted);
-		font-weight: 600;
+		font-weight: 700;
 	}
 	select {
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		color: var(--text);
-		font-size: 0.9rem;
-		min-width: 160px;
-		box-shadow: var(--shadow);
+		min-height: 44px;
+		padding: 0 1rem;
+		border: 2px solid var(--ink);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font: inherit;
+		font-weight: 600;
+		min-width: 180px;
 	}
-	select:focus {
-		outline: 2px solid var(--corn);
-		outline-offset: 1px;
-		border-color: transparent;
+	select:focus-visible {
+		outline: 3px solid var(--blue);
+		outline-offset: 2px;
 	}
 </style>

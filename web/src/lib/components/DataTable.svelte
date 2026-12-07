@@ -1,5 +1,6 @@
 <script>
 	import { currency, pct1, monthYear, colorScale, contrastText } from '$lib/format.js';
+	import { t } from '$lib/i18n.svelte.js';
 
 	/**
 	 * @property {any[]} data
@@ -70,20 +71,24 @@
 </script>
 
 {#if search}
-	<input class="search" placeholder="Buscar…" bind:value={query} />
+	<input
+		class="search"
+		type="search"
+		aria-label={t({ es: 'Buscar', en: 'Search' })}
+		placeholder={t({ es: 'Buscar…', en: 'Search…' })}
+		bind:value={query}
+	/>
 {/if}
 <div class="table-wrap">
 	<table>
 		<thead>
 			<tr>
 				{#each columns as c}
-					<th
-						class:num={c.align === 'right'}
-						class:active={sortId === c.id}
-						onclick={() => toggleSort(c.id)}
-					>
-						{c.title}
-						<span class="arrow">{sortId === c.id ? (sortDir === 1 ? '▲' : '▼') : ''}</span>
+					<th class:num={c.align === 'right'} class:active={sortId === c.id}>
+						<button type="button" onclick={() => toggleSort(c.id)}>
+							{c.title}
+							<span class="arrow">{sortId === c.id ? (sortDir === 1 ? '▲' : '▼') : ''}</span>
+						</button>
 					</th>
 				{/each}
 			</tr>
@@ -105,50 +110,59 @@
 <style>
 	.search {
 		width: 100%;
-		max-width: 260px;
-		padding: 0.5rem 0.8rem;
-		margin-bottom: 0.7rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		color: var(--text);
-		font-size: 0.9rem;
+		max-width: 280px;
+		min-height: 44px;
+		padding: 0 1rem;
+		margin-bottom: 0.75rem;
+		border: 2px solid var(--masa-line);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font: inherit;
 	}
-	.search:focus {
-		outline: 2px solid var(--corn);
+	.search:focus-visible {
+		outline: 3px solid var(--blue);
 		outline-offset: 1px;
-		border-color: transparent;
 	}
 	.table-wrap {
 		overflow-x: auto;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		box-shadow: var(--shadow);
-		background: var(--surface);
+		border: 2px solid var(--masa-line);
+		border-radius: 20px;
+		background: #fff;
 	}
 	table {
-		font-size: 0.9rem;
+		font-size: 0.92rem;
 	}
 	th,
 	td {
-		padding: 0.55rem 0.8rem;
+		padding: 0.6rem 0.9rem;
 		text-align: left;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--masa-line);
 		white-space: nowrap;
 	}
 	th {
-		background: var(--surface-2);
-		cursor: pointer;
-		user-select: none;
-		font-weight: 600;
-		font-size: 0.82rem;
-		letter-spacing: 0.02em;
-		color: var(--text-muted);
+		background: var(--masa);
 		position: sticky;
 		top: 0;
+		padding: 0;
 	}
-	th.active {
-		color: var(--terracotta);
+	th button {
+		all: unset;
+		box-sizing: border-box;
+		display: block;
+		width: 100%;
+		padding: 0.7rem 0.9rem;
+		cursor: pointer;
+		font-weight: 700;
+		font-size: 0.82rem;
+		color: var(--ink);
+	}
+	th button:focus-visible {
+		outline: 3px solid var(--blue);
+		outline-offset: -3px;
+	}
+	th.active button {
+		color: var(--blue);
 	}
 	.arrow {
 		font-size: 0.7rem;
@@ -157,16 +171,12 @@
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
-	tbody tr:nth-child(even) td {
-		background: color-mix(in srgb, var(--surface-2) 45%, transparent);
-	}
 	tbody tr:last-child td {
 		border-bottom: none;
 	}
 	tbody tr:hover td {
-		background: color-mix(in srgb, var(--corn) 12%, transparent);
+		background: #fffaeb;
 	}
-	/* colorscale cells set their own inline background — don't let hover/zebra override */
 	tbody td[style] {
 		background-clip: padding-box;
 	}

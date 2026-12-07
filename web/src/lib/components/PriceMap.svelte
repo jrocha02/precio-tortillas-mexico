@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import 'leaflet/dist/leaflet.css';
 	import { currency, colorScale } from '$lib/format.js';
+	import { t } from '$lib/i18n.svelte.js';
 
 	/** @property {{ciudad_canonical:string,estado_canonical:string,lat:number,lng:number,precio:number}[]} points */
 	let { points = [], title = '' } = $props();
@@ -54,35 +55,35 @@
 	<h3 class="chart-title">{title}</h3>
 {/if}
 <div class="map" bind:this={el}></div>
-<p class="legend">Color más oscuro = precio más alto (tortillerías, mes más reciente).</p>
+<p class="legend">
+	{t({
+		es: 'Color más oscuro = precio más alto (tortillerías, mes más reciente).',
+		en: 'Darker = more expensive (tortillerías, latest month).'
+	})}
+</p>
 
 <style>
 	.chart-title {
-		font-family: 'Fraunces Variable', Georgia, serif;
-		font-size: 1.05rem;
+		font-family: var(--font-body);
+		font-size: 0.95rem;
 		font-weight: 600;
-		margin: 0.5rem 0 0.5rem;
+		letter-spacing: 0;
+		color: var(--muted);
+		margin: 0 0 0.5rem;
 	}
 	.map {
 		width: 100%;
 		height: 480px;
 		border-radius: var(--radius);
-		border: 1px solid var(--border);
-		box-shadow: var(--shadow);
+		border: 2px solid var(--masa-line);
 		z-index: 0;
 	}
-	/* warm the OpenStreetMap tiles so the corn→chili markers pop and it matches the palette */
 	.map :global(.leaflet-tile-pane) {
-		filter: sepia(0.16) saturate(1.05) brightness(1.02);
-	}
-	@media (prefers-color-scheme: dark) {
-		.map :global(.leaflet-tile-pane) {
-			filter: sepia(0.2) saturate(0.85) brightness(0.82) contrast(0.95);
-		}
+		filter: sepia(0.12) saturate(1.05);
 	}
 	.legend {
-		font-size: 0.8rem;
-		color: var(--text-muted);
+		font-size: 0.85rem;
+		color: var(--muted);
 		margin: 0.6rem 0 0;
 	}
 </style>

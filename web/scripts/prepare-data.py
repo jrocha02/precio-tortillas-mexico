@@ -26,9 +26,17 @@ REPO_ROOT = WEB_DIR.parent
 PUBLISH_DIR = REPO_ROOT / "publish"
 GEOJSON_PATH = REPO_ROOT / "data" / "geo" / "mexico_municipios.geojson"
 OUT_DIR = WEB_DIR / "src" / "lib" / "data"
+# Parquet copies served by the site itself, for the in-browser SQL console.
+STATIC_DATA_DIR = WEB_DIR / "static" / "data"
 
 RELEASE_BASE = "https://github.com/jrocha02/precio-tortillas-mexico/releases/latest/download"
-MARTS = ["mart_price_inflation", "dim_city", "mart_channel_gap"]
+MARTS = [
+    "mart_price_inflation",
+    "dim_city",
+    "mart_channel_gap",
+    "mart_price_dispersion",
+    "fct_tortilla_prices_daily",
+]
 
 
 def resolve_source(mart: str) -> str:
@@ -270,7 +278,106 @@ def main() -> None:
         "current_gap_by_city": current_gap_by_city,
     })
 
+    # ---- story (home page) --------------------------------------------- #
+    write("story.json", build_story(con))
+
+    # ---- parquet for the SQL console ----------------------------------- #
+    STATIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for mart in MARTS:
+        # scrape metadata isn't useful to query and doubles the file size
+        cols = "* EXCLUDE (scraped_at, source_url)" if mart == "fct_tortilla_prices_daily" else "*"
+        dst = STATIC_DATA_DIR / f"{mart}.parquet"
+        con.execute(f"COPY (SELECT {cols} FROM {mart}) TO '{dst}' (FORMAT PARQUET, COMPRESSION ZSTD)")
+        print(f"  wrote {dst.relative_to(REPO_ROOT)} ({dst.stat().st_size:,} bytes)")
+
     print("done.")
+
+
+# --------------------------------------------------------------------------- #
+# Every number the home-page story cites. Yearly averages over all cities
+# with a price that year, from the daily fact table.
+# --------------------------------------------------------------------------- #
+def build_story(con: duckdb.DuckDBPyConnection) -> dict:
+    yearly = rows(con, """
+        SELECT anio, canal, AVG(precio_kg) AS precio
+        FROM fct_tortilla_prices_daily
+        GROUP BY 1, 2
+        ORDER BY 1, 2
+    """)
+    t = {r["anio"]: r["precio"] for r in yearly if r["canal"] == "tortillerias"}
+    a = {r["anio"]: r["precio"] for r in yearly if r["canal"] == "autoservicios"}
+    years = sorted(t)
+    first, last = years[0], years[-1]
+    change = lambda y0, y1: t[y1] / t[y0] - 1  # noqa: E731
+    yoy = [{"anio": y, "cambio": change(y - 1, y)} for y in years[1:]]
+
+    # chapter 2: the steady climb up to 2020
+    climb_end = 2020
+    climb = [r for r in yoy if r["anio"] <= climb_end]
+    climb_max = max(climb, key=lambda r: r["cambio"])
+
+    # chapter 3: the 2021 -> 2023 jump, compared with the ten years before it
+    jump_from, jump_to = 2021, 2023
+
+    latest_year_cities = rows(con, f"""
+        SELECT ciudad_canonical AS ciudad, estado_canonical AS estado,
+               AVG(precio_kg) AS precio
+        FROM fct_tortilla_prices_daily
+        WHERE canal = 'tortillerias' AND anio = {last}
+        GROUP BY 1, 2
+        ORDER BY precio DESC
+    """)
+    city_then_now = rows(con, f"""
+        SELECT ciudad_canonical AS ciudad, estado_canonical AS estado,
+               AVG(precio_kg) FILTER (WHERE anio = {first}) AS antes,
+               AVG(precio_kg) FILTER (WHERE anio = {last})  AS ahora
+        FROM fct_tortilla_prices_daily
+        WHERE canal = 'tortillerias'
+        GROUP BY 1, 2
+        HAVING antes IS NOT NULL AND ahora IS NOT NULL
+        ORDER BY ciudad
+    """)
+    latest_date = con.execute("SELECT MAX(fecha) FROM fct_tortilla_prices_daily").fetchone()[0]
+
+    return {
+        "first_year": first,
+        "last_year": last,
+        "latest_date": latest_date.isoformat()[:10],
+        "n_cities": con.execute(
+            "SELECT COUNT(DISTINCT city_id) FROM fct_tortilla_prices_daily"
+        ).fetchone()[0],
+        "yearly": yearly,
+        "yoy_tortilleria": yoy,
+        "tort_first": t[first],
+        "tort_last": t[last],
+        "super_first": a[first],
+        "super_last": a[last],
+        "multiplier": t[last] / t[first],
+        "change_since_first": change(first, last),
+        "super_discount": 1 - a[last] / t[last],
+        "climb": {
+            "to": climb_end,
+            "price_to": t[climb_end],
+            "change": change(first, climb_end),
+            "max_year": climb_max["anio"],
+            "max_change": climb_max["cambio"],
+            "flat_from": 2013,
+            "flat_to": 2016,
+            "flat_change": change(2013, 2016),
+        },
+        "jump": {
+            "from": jump_from,
+            "to": jump_to,
+            "change": change(jump_from, jump_to),
+            "pesos": t[jump_to] - t[jump_from],
+            "prev_from": jump_from - 10,
+            "prev_pesos": t[jump_from] - t[jump_from - 10],
+            "yoy": {str(y): change(y - 1, y) for y in range(jump_from + 1, jump_to + 1)},
+        },
+        "cities_top": latest_year_cities[:5],
+        "cities_bottom": latest_year_cities[-5:][::-1],
+        "city_then_now": city_then_now,
+    }
 
 
 if __name__ == "__main__":
